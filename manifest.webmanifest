@@ -1,0 +1,32 @@
+{
+ "name": "Luan Santos Pilot - Diário do Copiloto",
+ "short_name": "LS Pilot",
+ "description": "Diário de bordo, mensagens em hora Zulu e jornada do copiloto.",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "lang": "pt-BR",
+ "background_color": "#0e1a22",
+ "theme_color": "#0e1a22",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
