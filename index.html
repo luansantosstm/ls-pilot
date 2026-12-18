@@ -49,6 +49,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .dr{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:6px;align-items:end;margin-top:8px}.dr small{display:block;text-align:center;color:var(--mute);font-size:.72rem}
 .dr button{min-height:44px;padding:8px 12px}.dr input{padding:9px 4px}
 .mono td,.mono th{font-size:.72rem;padding:2px 4px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tile{background:var(--soft);border:2px solid var(--line);border-radius:10px;padding:10px 6px;text-align:center}
+.tile small{display:block;font-size:.68rem;font-weight:700;letter-spacing:.04em;color:var(--mute)}.tile b{display:block;font:700 1.85rem ui-monospace,Menlo,Consolas,monospace;line-height:1.25}.tile span{display:block;font-size:.7rem;color:var(--mute)}
+.tile.hl{background:var(--acc);border-color:var(--acc)}.tile.hl small,.tile.hl b,.tile.hl span{color:var(--onacc)}.tile.bad{border-color:var(--bad)}.tile.bad b{color:var(--bad)}
+
 .vb button[aria-pressed="true"]{background:var(--acc);color:var(--onacc);border-color:var(--acc);font-weight:700}
 .lh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.lh button{min-height:36px;padding:4px 10px;color:var(--bad);border-color:var(--bad);font-weight:700}
 .kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.kv:last-child{border:0}.kv span{color:var(--mute)}
@@ -166,10 +170,11 @@ a.btn{flex:1;display:flex;align-items:center;justify-content:center;min-height:4
 <section class="card"><p class="t">Estou de social (folga)</p>
 <div class="bar vb"><button id="j_soc_b" aria-pressed="false">Amanhã é folga social (sábado e domingo)</button></div>
 <div class="res" id="j_soc" style="display:none"></div>
+<div class="bar vb"><button id="j_10" aria-pressed="true">Regra das 10h00 locais após a folga: ligada</button></div>
 <div class="row"><div><label for="j_fd">Término da folga (data local)</label><input id="j_fd" type="date"></div>
 <div><label for="j_ft">Hora local do término</label><input id="j_ft" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off"></div></div>
 <div class="res" id="j_fol"></div>
-<p class="msg">Ao voltar de folga de 24 h, a jornada só pode começar a partir das 10h00 local (RBAC 117, B/C117.23 f). Apliquei essa regra também a folgas maiores, por segurança. A folga só começa depois do repouso da última jornada (A117.25 g).</p>
+<p class="msg">Ao voltar de folga de 24 h, a jornada só pode começar a partir das 10h00 local (RBAC 117, B/C117.23 f). Apliquei essa regra também a folgas maiores, por segurança. Ela existe nos Apêndices B e C. No Apêndice A não há essa regra: se a sua empresa usa o A, desligue o botão acima. A folga só começa depois do repouso da última jornada (A117.25 g).</p>
 </section>
 <section class="card"><p class="t">Soma da semana (7 dias)</p>
 <div id="j_ask"><p style="text-align:center;margin:0 0 8px">É o primeiro dia da semana?</p><div class="bar"><button class="big" id="j_yes" style="margin:0">Sim, iniciar semana</button><button id="j_no">Não, já estou no meio</button></div></div>
@@ -183,10 +188,13 @@ a.btn{flex:1;display:flex;align-items:center;justify-content:center;min-height:4
 </div>
 <div id="dbw" style="display:none">
 <div id="db_legs"></div>
-<section class="card"><p class="t">Totais e acumulados</p>
+<section class="card"><p class="t">Do último diário de bordo (anterior)</p>
 <div class="row"><div><label for="d_cic">Ciclos totais (anterior)</label><input id="d_cic" inputmode="numeric"></div><div><label for="d_pou">Pousos totais (anterior)</label><input id="d_pou" inputmode="numeric"></div></div>
 <div class="row"><div><label for="d_tot">Total de serviço (anterior)</label><input id="d_tot" inputmode="decimal"></div><div><label for="d_prox">Horas de célula da próxima manutenção</label><input id="d_prox" inputmode="decimal"></div></div>
+<p class="t" style="margin-top:14px">Totais atuais (calculados pelo app)</p>
+<div class="tiles" id="d_big"></div>
 <div class="res" id="d_res"></div>
+<p class="msg">Ao tocar em <b>Novo dia</b> (aba Voo), os totais atuais passam sozinhos para o campo anterior do dia seguinte. A próxima manutenção continua a mesma.</p>
 <div class="bar"><button class="big" id="d_copy" style="margin:0">Copiar DB</button></div><p class="msg" id="d_st"></p>
 </section>
 <p class="msg">Os horários vêm das abas Voo (editar lá). Serviço (decolagem a pouso) e Voo (acionamento a corte) mostram, entre parênteses, o valor em décimos pela tabela de conversão. A apresentação aparece só na primeira perna.</p>
@@ -337,7 +345,7 @@ if(i==="new"){D.legs.push(blank(V));D.cur=D.legs.length-1}else D.cur=+i;V=D.legs
 $("x_leg").onclick=function(){var b=this;if(!armed){armed=1;b.textContent="Tocar de novo para fechar";setTimeout(function(){armed=0;b.textContent="✕ Fechar perna"},3000);return}
 armed=0;b.textContent="✕ Fechar perna";if(D.legs.length>1){D.legs.splice(D.cur,1);if(D.cur>=D.legs.length)D.cur=D.legs.length-1}else D.legs=[blank(V)];V=D.legs[D.cur];save();update();window.scrollTo(0,0)};
 $("b_new").onclick=function(){var b=this;if(!armed2){armed2=1;b.textContent="Toque de novo para limpar o dia";setTimeout(function(){armed2=0;b.textContent="Novo dia"},3000);return}
-armed2=0;b.textContent="Novo dia";D={legs:[blank(D.legs[D.legs.length-1])],cur:0};V=D.legs[0];save();update();window.scrollTo(0,0)};
+armed2=0;b.textContent="Novo dia";if(window.dbRoll)window.dbRoll();if(window.jNewDay)window.jNewDay();D={legs:[blank(D.legs[D.legs.length-1])],cur:0};V=D.legs[0];save();update();window.scrollTo(0,0)};
 function pc(s){s=String(s||"").toUpperCase();function n(x){return parseFloat(x.replace(",","."))}
 var m=s.match(/(\d+(?:[.,]\d+)?)\D+?(\d+(?:[.,]\d+)?)\D+?(\d+(?:[.,]\d+)?)[^\dA-Z]*([NS])\D+?(\d+(?:[.,]\d+)?)\D+?(\d+(?:[.,]\d+)?)\D+?(\d+(?:[.,]\d+)?)[^\dA-Z]*([EW])/);
 if(m){var la=n(m[1])+n(m[2])/60+n(m[3])/3600,lo=n(m[5])+n(m[6])/60+n(m[7])/3600;if(m[4]==="S")la=-la;if(m[8]==="W")lo=-lo;if(Math.abs(la)<=90&&Math.abs(lo)<=180)return[Math.round(la*1e5)/1e5,Math.round(lo*1e5)/1e5]}
@@ -384,13 +392,13 @@ ok.forEach(function(r){if(n===null&&r.a>a)n=r});if(!n)n=ok[0];
 var x=(a-p.a+1440)%1440,g=(n.a-p.a+1440)%1440||1440,exact=x===0;
 var dur=Math.floor(exact?p.d:p.d+(n.d-p.d)*x/g);
 return{dur:dur,lim:a+dur,exact:exact,p:[p.a,p.c,p.s,p.t],n:[n.a,n.c,n.s,n.t]}}
-function soc(a,jt,rest){var el=$("j_soc"),b=$("j_soc_b");b.setAttribute("aria-pressed",!!J.soc);el.style.display=J.soc?"":"none";if(!J.soc)return;
+function soc(a,jt,rest){var el=$("j_soc"),b=$("j_soc_b"),b10=$("j_10");b10.setAttribute("aria-pressed",!J.no10);b10.textContent="Regra das 10h00 locais após a folga: "+(J.no10?"desligada (Apêndice A)":"ligada (Apêndices B e C)");b.setAttribute("aria-pressed",!!J.soc);el.style.display=J.soc?"":"none";if(!J.soc)return;
 if(a===null){el.innerHTML="Informe a apresentação e o corte de hoje (sexta-feira).";return}
-var o=tz()*60,al=((a-o)%1440+1440)%1440,end=al+jt,rs=end+rest,fg=rs+2880,mon=Math.max(fg,4920);
+var o=tz()*60,al=((a-o)%1440+1440)%1440,end=al+jt,rs=end+rest,fg=rs+2880,mon=Math.max(fg,J.no10?0:4920);
 var DN=["Sexta","Sábado","Domingo","Segunda","Terça","Quarta","Quinta"];
 function L(x){return DN[Math.floor(x/1440)%7]+" "+ft(x)+" local"}
 function Z(x){var z=x+o;return DN[((Math.floor(z/1440)%7)+7)%7]+" "+ft(z)+"Z"}
-el.innerHTML="Fim da jornada: "+L(end)+" | "+Z(end)+"<br>Repouso até: "+L(rs)+" | "+Z(rs)+"<br>Folga social (2 × 24 h) até: "+L(fg)+" | "+Z(fg)+"<br><b>Pode apresentar a partir de "+L(mon)+"<br>= "+Z(mon)+"</b>"+(fg<4920?"<br>Regra das 10h00 locais depois da folga aplicada.":"")+"<br><small>Considera a apresentação na sexta e duas folgas de 24 h depois do repouso.</small>"}
+el.innerHTML="Fim da jornada: "+L(end)+" | "+Z(end)+"<br>Repouso até: "+L(rs)+" | "+Z(rs)+"<br>Folga social (2 × 24 h) até: "+L(fg)+" | "+Z(fg)+"<br><b>Pode apresentar a partir de "+L(mon)+"<br>= "+Z(mon)+"</b>"+(!J.no10&&fg<4920?"<br>Regra das 10h00 locais depois da folga aplicada.":"")+"<br><small>Considera a apresentação na sexta e duas folgas de 24 h depois do repouso.</small>"}
 function refresh(){
 var a=J.apr?tm(J.apr):null,L=$("j_lim"),R=$("j_rest"),lv=$("j_live");
 if(a===null){L.innerHTML="Informe a apresentação (4 dígitos, ex.: 1130).";R.innerHTML="";lv.textContent="";soc(null)}
@@ -407,7 +415,7 @@ R.className="res"+(over?" bad":"");
 R.innerHTML=(over?"<b>Corte real passou do limite em "+hh(d-dur)+"</b><br>":"")+"Base: "+basis+"<br>Fim da jornada: <b>"+ftz(a+d+30)+"</b><br>Jornada: "+hh(jt)+" | Repouso mínimo: "+hh(rest)+"<br>Próxima apresentação a partir de <b>"+ftz(a+jt+rest)+"</b><br>= "+floc(a+jt+rest);soc(a,jt,rest)}
 var e=epoch(J.fd,J.ft),F=$("j_fol");
 if(e===null)F.innerHTML="Informe quando a folga termina (hora local).";
-else{var mn=Math.floor(e/1440)*1440+600,st=Math.max(e,mn);F.innerHTML="Pode apresentar a partir de <b>"+ffmt(st)+" local</b><br>= "+ffmt(st+tz()*60)+"Z"+(e<mn?"<br>Antes das 10h00 local não pode iniciar jornada após a folga.":"")}}
+else{var mn=Math.floor(e/1440)*1440+600,st=J.no10?e:Math.max(e,mn);F.innerHTML="Pode apresentar a partir de <b>"+ffmt(st)+" local</b><br>= "+ffmt(st+tz()*60)+"Z"+(!J.no10&&e<mn?"<br>Antes das 10h00 local não pode iniciar jornada após a folga.":"")}}
 function dur(d){return(d.apr&&d.cut)?(tm(d.cut)-tm(d.apr)+1440)%1440+30:null}
 function wtot(){var tot=0;J.days.forEach(function(d,i){var x=dur(d),e=$("jd"+i);if(e)e.textContent=x===null?"Preencha apresentação e corte.":"Jornada "+hh(x)+" (corte + 30 min)";if(x!==null)tot+=x});
 var s=$("j_tot"),ln=["Dias lançados: "+J.days.length+" de 7 | Soma das jornadas: <b>"+hh(tot)+"</b>"];s.className="res";
@@ -424,6 +432,7 @@ function bind(id,k,m){$(id).oninput=function(){J[k]=m?mask(this):this.value;save
 bind("j_apr","apr",1);bind("j_cut","cut",1);bind("j_ex","ex");bind("j_tz","tz");bind("j_ft","ft",1);
 $("j_fd").onchange=function(){J.fd=this.value;save();refresh()};
 $("j_soc_b").onclick=function(){J.soc=!J.soc;save();refresh()};
+$("j_10").onclick=function(){J.no10=!J.no10;save();refresh()};
 $("j_now").onclick=function(){J.apr=ft(nowZ());$("j_apr").value=J.apr;save();refresh()};
 $("j_pull").onclick=function(){for(var i=D.legs.length-1;i>=0;i--){if(D.legs[i].cut){J.cut=D.legs[i].cut;$("j_cut").value=J.cut;save();refresh();return}}$("j_rest").innerHTML="Nenhum corte registrado na aba Voo."};
 $("j_yes").onclick=function(){J.active=true;if(!J.days.length)addDay();save();wrender()};
@@ -440,6 +449,7 @@ var t="<table class='mono'><tr>"+"<th>Apres.</th><th>Corte</th>".repeat(4)+"</tr
 for(var i=0;i<21;i++){t+="<tr>";[0,21,42,63].forEach(function(o){var r=rows[i+o];t+="<td>"+r[2]+"</td><td>"+r[3]+(bad[i+o]?" ⚠":"")+"</td>"});t+="</tr>"}
 $("j_tab").innerHTML=t+"</table>";
 window.jGet=function(){return J.apr};
+window.jNewDay=function(){J.apr="";J.cut="";$("j_apr").value="";$("j_cut").value="";save();refresh()};
 window.jApr=function(v){if(J.apr===v)return;J.apr=v;$("j_apr").value=v;save();refresh()};
 var s0=D.legs[0]&&D.legs[0].start;if(s0&&!J.apr){J.apr=ft(tm(s0)-30);$("j_apr").value=J.apr;save()}
 wrender();refresh();setInterval(function(){if($("jw").style.display!=="none")refresh()},20000);
@@ -474,11 +484,17 @@ ln("Ciclos (anterior + decolagens)","cic",String(nc),0),
 ln("Pousos (anterior + pousos do dia)","pou",String(np),0),
 ln("Total de serviço (anterior + dia) = total atual","tot",dstr(sf),1),
 S.prox===""?"Próxima manutenção: informe as horas de célula dela":(S.tot===""?"Próxima manutenção: preencha o total de serviço anterior para calcular":(function(){var at=num(S.tot)+sf/10,r=num(S.prox)-at;return "Total atual "+fx(at,1)+" | Próxima manutenção "+fx(num(S.prox),1)+" | "+(r>=0?"Faltam "+fx(r,1)+" h":"PASSOU em "+fx(-r,1)+" h")})())];
-$("d_res").innerHTML=L.join("<br>");
+var cic=S.cic===""?null:Math.round(num(S.cic))+nc,pou=S.pou===""?null:Math.round(num(S.pou))+np,tt=S.tot===""?null:num(S.tot)+sf/10,rm=(S.prox===""||tt===null)?null:num(S.prox)-tt;
+function tile(c,lb,v,sb){return'<div class="tile '+c+'"><small>'+lb+'</small><b>'+(v===null?"?":v)+"</b><span>"+sb+"</span></div>"}
+$("d_big").innerHTML=tile("hl","CICLOS TOTAIS",cic,S.cic===""?"preencha o anterior":S.cic+" + "+nc+" hoje")+tile("hl","POUSOS TOTAIS",pou,S.pou===""?"preencha o anterior":S.pou+" + "+np+" hoje")+tile("","TOTAL DE SERVIÇO",tt===null?null:fx(tt,1),S.tot===""?"preencha o anterior":S.tot+" + "+dstr(sf)+" hoje")+tile(rm!==null&&rm<0?"bad":"","FALTAM PARA A MANUTENÇÃO",rm===null?null:(rm>=0?fx(rm,1)+" h":"PASSOU "+fx(-rm,1)+" h"),S.prox===""?"informe a próxima":"próxima: "+fx(num(S.prox),1));
+$("d_res").innerHTML=L.slice(0,3).join("<br>");
 $("db_legs").innerHTML=html;
 TXT=tx.concat(L).join("\n")}
 [["d_cic","cic"],["d_pou","pou"],["d_tot","tot"],["d_prox","prox"]].forEach(function(p){$(p[0]).value=S[p[1]];$(p[0]).oninput=function(){S[p[1]]=this.value.trim();sv();render()}});
 $("d_copy").onclick=function(){render();copy(TXT,$("d_st"))};
+window.dbRoll=function(){var sf=0,nc=0,np=0;D.legs.forEach(function(l){var t=times(l);if(t.f!==undefined)sf+=t.ft;if(l.tkoff)nc++;if(l.land)np++});
+if(S.cic!=="")S.cic=String(Math.round(num(S.cic))+nc);if(S.pou!=="")S.pou=String(Math.round(num(S.pou))+np);if(S.tot!=="")S.tot=fx(num(S.tot)+sf/10,1);
+sv();[["d_cic","cic"],["d_pou","pou"],["d_tot","tot"]].forEach(function(p){$(p[0]).value=S[p[1]]});render()};
 var ov=$("n_v").onclick,oj=$("n_j").onclick,nd=$("n_d");
 function off(){$("dbw").style.display="none";nd.setAttribute("aria-pressed",false)}
 $("n_v").onclick=function(){off();ov()};$("n_j").onclick=function(){off();oj()};
